@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Management System - Register</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="card">
+            <h2>Create an Account</h2>
+            <p class="subtitle">Join our secure banking platform</p>
+            
+            <div id="errorMsg" class="error-msg"></div>
+            <div id="successMsg" class="success-msg"></div>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" required placeholder="john@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn" id="submitBtn">Register</button>
+            </form>
+
+            <div class="auth-links">
+                Already have an account? <a href="login.html">Log in</a>
+            </div>
+            
+            <div style="text-align: center; margin-top: 1rem;">
+                <a href="admin-login.html" style="font-size: 0.85em; color: #64748b; text-decoration: none;">Admin Access</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuthAndRedirect(false);
+
+            document.getElementById('registerForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('submitBtn');
+                btn.textContent = 'Registering...';
+                btn.disabled = true;
+
+                const name = document.getElementById('name').value;
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+
+                try {
+                    const res = await fetchAPI('/auth/register', {
+                        method: 'POST',
+                        body: JSON.stringify({ name, email, password })
+                    });
+                    
+                    showSuccess(res.message + ' Redirecting to login...');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                } catch (error) {
+                    showError(error.message);
+                    btn.textContent = 'Register';
+                    btn.disabled = false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

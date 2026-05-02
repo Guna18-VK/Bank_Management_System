@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Management System - Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="card">
+            <h2>Welcome Back</h2>
+            <p class="subtitle">Log in to manage your finances</p>
+            
+            <div id="errorMsg" class="error-msg"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" required placeholder="john@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn" id="submitBtn">Log In</button>
+            </form>
+
+            <div class="auth-links">
+                Don't have an account? <a href="index.html">Register</a>
+            </div>
+            
+            <div style="text-align: center; margin-top: 1rem;">
+                <a href="admin-login.html" style="font-size: 0.85em; color: #64748b; text-decoration: none;">Admin Access</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuthAndRedirect(false);
+
+            document.getElementById('loginForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('submitBtn');
+                btn.textContent = 'Logging in...';
+                btn.disabled = true;
+
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+
+                try {
+                    const res = await fetchAPI('/auth/login', {
+                        method: 'POST',
+                        body: JSON.stringify({ email, password })
+                    });
+                    
+                    localStorage.setItem('token', res.token);
+                    localStorage.setItem('user', JSON.stringify(res.user));
+                    
+                    window.location.href = 'dashboard.html';
+                } catch (error) {
+                    showError(error.message);
+                    btn.textContent = 'Log In';
+                    btn.disabled = false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
